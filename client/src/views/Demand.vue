@@ -1,41 +1,38 @@
 <template>
   <div class="demand">
-    <div class="page-header">
-      <h2>{{ t('demand.title') }}</h2>
-      <p>{{ t('demand.description') }}</p>
-    </div>
+    <PageHeader :title="t('demand.title')" :subtitle="t('demand.description')" />
 
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
     <div v-else-if="error" class="error">{{ error }}</div>
     <div v-else>
-      <div class="demand-trend-cards">
-        <div class="trend-card increasing-card">
-          <div class="trend-header">
-            <div class="trend-icon">↑</div>
-            <div>
-              <div class="trend-label">{{ t('demand.increasingDemand') }}</div>
-              <div class="trend-count">{{ t('demand.itemsCount', { count: getForecastsByTrend('increasing').length }) }}</div>
-            </div>
-          </div>
+      <div class="stats-grid">
+        <StatCard
+          variant="success"
+          :label="t('demand.increasingDemand')"
+          :value="t('demand.itemsCount', { count: getForecastsByTrend('increasing').length })"
+        >
+          <template #icon>
+            <div class="trend-icon increasing">↑</div>
+          </template>
           <div class="trend-items">
             <div v-for="item in getForecastsByTrend('increasing').slice(0, 5)" :key="item.id" class="trend-item">
               <span class="item-name">{{ item.item_name }}</span>
-              <span class="item-change">+{{ getChangePercent(item) }}%</span>
+              <span class="item-change increasing">+{{ getChangePercent(item) }}%</span>
             </div>
             <div v-if="getForecastsByTrend('increasing').length > 5" class="more-items">
               +{{ getForecastsByTrend('increasing').length - 5 }} {{ t('demand.more') }}
             </div>
           </div>
-        </div>
+        </StatCard>
 
-        <div class="trend-card stable-card">
-          <div class="trend-header">
-            <div class="trend-icon">→</div>
-            <div>
-              <div class="trend-label">{{ t('demand.stableDemand') }}</div>
-              <div class="trend-count">{{ t('demand.itemsCount', { count: getForecastsByTrend('stable').length }) }}</div>
-            </div>
-          </div>
+        <StatCard
+          variant="info"
+          :label="t('demand.stableDemand')"
+          :value="t('demand.itemsCount', { count: getForecastsByTrend('stable').length })"
+        >
+          <template #icon>
+            <div class="trend-icon stable">→</div>
+          </template>
           <div class="trend-items">
             <div v-for="item in getForecastsByTrend('stable').slice(0, 5)" :key="item.id" class="trend-item">
               <span class="item-name">{{ item.item_name }}</span>
@@ -45,32 +42,29 @@
               +{{ getForecastsByTrend('stable').length - 5 }} {{ t('demand.more') }}
             </div>
           </div>
-        </div>
+        </StatCard>
 
-        <div class="trend-card decreasing-card">
-          <div class="trend-header">
-            <div class="trend-icon">↓</div>
-            <div>
-              <div class="trend-label">{{ t('demand.decreasingDemand') }}</div>
-              <div class="trend-count">{{ t('demand.itemsCount', { count: getForecastsByTrend('decreasing').length }) }}</div>
-            </div>
-          </div>
+        <StatCard
+          variant="danger"
+          :label="t('demand.decreasingDemand')"
+          :value="t('demand.itemsCount', { count: getForecastsByTrend('decreasing').length })"
+        >
+          <template #icon>
+            <div class="trend-icon decreasing">↓</div>
+          </template>
           <div class="trend-items">
             <div v-for="item in getForecastsByTrend('decreasing').slice(0, 5)" :key="item.id" class="trend-item">
               <span class="item-name">{{ item.item_name }}</span>
-              <span class="item-change">{{ getChangePercent(item) }}%</span>
+              <span class="item-change decreasing">{{ getChangePercent(item) }}%</span>
             </div>
             <div v-if="getForecastsByTrend('decreasing').length > 5" class="more-items">
               +{{ getForecastsByTrend('decreasing').length - 5 }} {{ t('demand.more') }}
             </div>
           </div>
-        </div>
+        </StatCard>
       </div>
 
-      <div class="card">
-        <div class="card-header">
-          <h3 class="card-title">{{ t('demand.demandForecasts') }}</h3>
-        </div>
+      <BaseCard :title="t('demand.demandForecasts')">
         <div class="table-container">
           <table>
             <thead>
@@ -96,16 +90,16 @@
                   </span>
                 </td>
                 <td>
-                  <span :class="['badge', forecast.trend]">
+                  <BaseBadge :variant="forecast.trend">
                     {{ t(`trends.${forecast.trend}`) }}
-                  </span>
+                  </BaseBadge>
                 </td>
                 <td>{{ translatePeriod(forecast.period) }}</td>
               </tr>
             </tbody>
           </table>
         </div>
-      </div>
+      </BaseCard>
     </div>
   </div>
 </template>
@@ -115,9 +109,19 @@ import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
+import PageHeader from '../components/PageHeader.vue'
+import StatCard from '../components/StatCard.vue'
+import BaseCard from '../components/BaseCard.vue'
+import BaseBadge from '../components/BaseBadge.vue'
 
 export default {
   name: 'Demand',
+  components: {
+    PageHeader,
+    StatCard,
+    BaseCard,
+    BaseBadge
+  },
   setup() {
     const { t } = useI18n()
     const loading = ref(true)
@@ -224,46 +228,6 @@ export default {
 </script>
 
 <style scoped>
-.demand-trend-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 1.5rem;
-  margin-bottom: 2rem;
-}
-
-.trend-card {
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  padding: 1.5rem;
-  transition: all 0.2s ease;
-}
-
-.trend-card:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-}
-
-.increasing-card {
-  border-left: 4px solid #10b981;
-}
-
-.stable-card {
-  border-left: 4px solid #3b82f6;
-}
-
-.decreasing-card {
-  border-left: 4px solid #ef4444;
-}
-
-.trend-header {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid #f1f5f9;
-}
-
 .trend-icon {
   width: 48px;
   height: 48px;
@@ -276,34 +240,19 @@ export default {
   flex-shrink: 0;
 }
 
-.increasing-card .trend-icon {
+.trend-icon.increasing {
   background: #d1fae5;
   color: #059669;
 }
 
-.stable-card .trend-icon {
+.trend-icon.stable {
   background: #dbeafe;
   color: #2563eb;
 }
 
-.decreasing-card .trend-icon {
+.trend-icon.decreasing {
   background: #fee2e2;
   color: #dc2626;
-}
-
-.trend-label {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: #64748b;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.trend-count {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #0f172a;
-  margin-top: 0.25rem;
 }
 
 .trend-items {
@@ -343,15 +292,11 @@ export default {
   flex-shrink: 0;
 }
 
-.increasing-card .item-change {
+.item-change.increasing {
   color: #059669;
 }
 
-.stable-card .item-change {
-  color: #3b82f6;
-}
-
-.decreasing-card .item-change {
+.item-change.decreasing {
   color: #dc2626;
 }
 

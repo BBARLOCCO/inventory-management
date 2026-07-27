@@ -1,49 +1,37 @@
 <template>
   <div class="spending">
-    <div class="page-header">
-      <h2>{{ t('finance.title') }}</h2>
-      <p>{{ t('finance.description') }}</p>
-    </div>
+    <PageHeader :title="t('finance.title')" :subtitle="t('finance.description')" />
 
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
     <div v-else-if="error" class="error">{{ error }}</div>
     <div v-else>
       <!-- Revenue & Financial KPIs -->
-      <div class="stats-grid-finance">
-        <div class="stat-card revenue-card">
-          <div class="stat-label">{{ t('finance.totalRevenue') }}</div>
-          <div class="stat-value">{{ formatCurrency(revenueMetrics.totalRevenue) }}</div>
+      <div class="stats-grid">
+        <StatCard variant="primary" :label="t('finance.totalRevenue')" :value="formatCurrency(revenueMetrics.totalRevenue)">
           <div class="stat-change positive">
             <span class="change-icon">↑</span>
             {{ t('finance.fromOrders', { count: revenueMetrics.orderCount }) }}
           </div>
-        </div>
-        <div class="stat-card cost-card">
-          <div class="stat-label">{{ t('finance.totalCosts') }}</div>
-          <div class="stat-value">{{ formatCurrency(totalCosts) }}</div>
+        </StatCard>
+        <StatCard variant="danger" :label="t('finance.totalCosts')" :value="formatCurrency(totalCosts)">
           <div class="stat-meta">{{ t('finance.costBreakdown') }}</div>
-        </div>
-        <div class="stat-card profit-card">
-          <div class="stat-label">{{ t('finance.netProfit') }}</div>
-          <div class="stat-value">{{ formatCurrency(netProfit) }}</div>
+        </StatCard>
+        <StatCard variant="info" :label="t('finance.netProfit')" :value="formatCurrency(netProfit)">
           <div class="stat-meta">{{ profitMargin }}% {{ t('finance.margin') }}</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">{{ t('finance.avgOrderValue') }}</div>
-          <div class="stat-value">{{ formatCurrency(revenueMetrics.avgOrderValue) }}</div>
+        </StatCard>
+        <StatCard :label="t('finance.avgOrderValue')" :value="formatCurrency(revenueMetrics.avgOrderValue)">
           <div class="stat-meta">{{ t('finance.perOrderRevenue') }}</div>
-        </div>
+        </StatCard>
       </div>
 
       <!-- Monthly Revenue vs Cost Chart -->
-      <div class="card chart-card">
-        <div class="card-header">
-          <h3 class="card-title">{{ t('finance.revenueVsCosts.title') }}</h3>
+      <BaseCard :title="t('finance.revenueVsCosts.title')">
+        <template #actions>
           <div class="chart-legend">
             <span class="legend-item"><span class="legend-dot revenue-color"></span>{{ t('finance.revenueVsCosts.revenue') }}</span>
             <span class="legend-item"><span class="legend-dot cost-color"></span>{{ t('finance.revenueVsCosts.costs') }}</span>
           </div>
-        </div>
+        </template>
         <div class="chart-container">
           <div class="bar-chart">
             <div class="y-axis">
@@ -64,19 +52,18 @@
             </div>
           </div>
         </div>
-      </div>
+      </BaseCard>
 
       <!-- Monthly Cost Flow Chart -->
-      <div class="card chart-card">
-        <div class="card-header">
-          <h3 class="card-title">{{ t('finance.monthlyCostFlow.title') }}</h3>
+      <BaseCard :title="t('finance.monthlyCostFlow.title')">
+        <template #actions>
           <div class="chart-legend">
             <span class="legend-item"><span class="legend-dot procurement"></span>{{ t('finance.monthlyCostFlow.procurement') }}</span>
             <span class="legend-item"><span class="legend-dot operational"></span>{{ t('finance.monthlyCostFlow.operational') }}</span>
             <span class="legend-item"><span class="legend-dot labor"></span>{{ t('finance.monthlyCostFlow.labor') }}</span>
             <span class="legend-item"><span class="legend-dot overhead"></span>{{ t('finance.monthlyCostFlow.overhead') }}</span>
           </div>
-        </div>
+        </template>
         <div class="chart-container">
           <div class="bar-chart">
             <div class="y-axis">
@@ -100,14 +87,11 @@
             </div>
           </div>
         </div>
-      </div>
+      </BaseCard>
 
       <div class="two-column-grid">
         <!-- Category Spending Breakdown -->
-        <div class="card">
-          <div class="card-header">
-            <h3 class="card-title">{{ t('finance.categorySpending.title') }}</h3>
-          </div>
+        <BaseCard :title="t('finance.categorySpending.title')">
           <div class="category-list">
             <div v-for="category in categorySpending" :key="category.category" class="category-item">
               <div class="category-info">
@@ -125,13 +109,10 @@
               </div>
             </div>
           </div>
-        </div>
+        </BaseCard>
 
         <!-- Recent Transactions -->
-        <div class="card transactions-card">
-          <div class="card-header">
-            <h3 class="card-title">{{ t('finance.transactions.title') }}</h3>
-          </div>
+        <BaseCard :title="t('finance.transactions.title')" class="transactions-card">
           <div class="transactions-table-container">
             <table class="transactions-table">
               <thead>
@@ -159,7 +140,7 @@
               </tbody>
             </table>
           </div>
-        </div>
+        </BaseCard>
       </div>
     </div>
 
@@ -178,11 +159,17 @@ import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
 import { formatCurrency as formatCurrencyUtil } from '../utils/currency'
 import CostDetailModal from '../components/CostDetailModal.vue'
+import PageHeader from '../components/PageHeader.vue'
+import BaseCard from '../components/BaseCard.vue'
+import StatCard from '../components/StatCard.vue'
 
 export default {
   name: 'Spending',
   components: {
-    CostDetailModal
+    CostDetailModal,
+    PageHeader,
+    BaseCard,
+    StatCard
   },
   setup() {
     const { t, currentCurrency } = useI18n()
@@ -513,10 +500,6 @@ export default {
   font-size: 1rem;
 }
 
-.chart-card {
-  margin-bottom: 1.75rem;
-}
-
 .chart-legend {
   display: flex;
   gap: 1.5rem;
@@ -542,25 +525,6 @@ export default {
 .legend-dot.overhead { background: #f59e0b; }
 .legend-dot.revenue-color { background: #0f172a; }
 .legend-dot.cost-color { background: #ef4444; }
-
-.stats-grid-finance {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 1.5rem;
-  margin-bottom: 2rem;
-}
-
-.revenue-card {
-  border-left: 4px solid #0f172a;
-}
-
-.cost-card {
-  border-left: 4px solid #ef4444;
-}
-
-.profit-card {
-  border-left: 4px solid #3b82f6;
-}
 
 .stat-meta {
   margin-top: 0.5rem;
