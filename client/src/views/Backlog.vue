@@ -1,36 +1,18 @@
 <template>
   <div class="backlog">
-    <div class="page-header">
-      <h2>Backlog Management</h2>
-      <p>Track and resolve inventory shortages</p>
-    </div>
+    <PageHeader title="Backlog Management" subtitle="Track and resolve inventory shortages" />
 
     <div v-if="loading" class="loading">Loading backlog...</div>
     <div v-else-if="error" class="error">{{ error }}</div>
     <div v-else>
       <div class="stats-grid">
-        <div class="stat-card danger">
-          <div class="stat-label">High Priority</div>
-          <div class="stat-value">{{ getBacklogByPriority('high').length }}</div>
-        </div>
-        <div class="stat-card warning">
-          <div class="stat-label">Medium Priority</div>
-          <div class="stat-value">{{ getBacklogByPriority('medium').length }}</div>
-        </div>
-        <div class="stat-card info">
-          <div class="stat-label">Low Priority</div>
-          <div class="stat-value">{{ getBacklogByPriority('low').length }}</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Total Backlog Items</div>
-          <div class="stat-value">{{ backlogItems.length }}</div>
-        </div>
+        <StatCard label="High Priority" :value="getBacklogByPriority('high').length" variant="danger" />
+        <StatCard label="Medium Priority" :value="getBacklogByPriority('medium').length" variant="warning" />
+        <StatCard label="Low Priority" :value="getBacklogByPriority('low').length" variant="info" />
+        <StatCard label="Total Backlog Items" :value="backlogItems.length" />
       </div>
 
-      <div class="card">
-        <div class="card-header">
-          <h3 class="card-title">Backlog Items</h3>
-        </div>
+      <BaseCard title="Backlog Items">
         <div v-if="backlogItems.length === 0" style="padding: 3rem; text-align: center;">
           <p style="font-size: 1.125rem; color: #10b981; font-weight: 600;">
             ✓ No backlog items - all orders can be fulfilled!
@@ -58,9 +40,9 @@
                 <td>{{ item.quantity_needed }}</td>
                 <td>{{ item.quantity_available }}</td>
                 <td>
-                  <span class="badge danger">
+                  <BaseBadge variant="danger">
                     {{ item.quantity_needed - item.quantity_available }} units short
-                  </span>
+                  </BaseBadge>
                 </td>
                 <td>
                   <span :style="{ color: item.days_delayed > 7 ? '#ef4444' : '#f59e0b' }">
@@ -68,15 +50,15 @@
                   </span>
                 </td>
                 <td>
-                  <span :class="['badge', item.priority]">
+                  <BaseBadge :variant="item.priority">
                     {{ item.priority }}
-                  </span>
+                  </BaseBadge>
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
-      </div>
+      </BaseCard>
     </div>
   </div>
 </template>
@@ -85,9 +67,19 @@
 import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
+import PageHeader from '../components/PageHeader.vue'
+import BaseCard from '../components/BaseCard.vue'
+import StatCard from '../components/StatCard.vue'
+import BaseBadge from '../components/BaseBadge.vue'
 
 export default {
   name: 'Backlog',
+  components: {
+    PageHeader,
+    BaseCard,
+    StatCard,
+    BaseBadge
+  },
   setup() {
     const loading = ref(true)
     const error = ref(null)

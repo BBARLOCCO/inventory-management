@@ -1,36 +1,18 @@
 <template>
   <div class="orders">
-    <div class="page-header">
-      <h2>{{ t('orders.title') }}</h2>
-      <p>{{ t('orders.description') }}</p>
-    </div>
+    <PageHeader :title="t('orders.title')" :subtitle="t('orders.description')" />
 
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
     <div v-else-if="error" class="error">{{ error }}</div>
     <div v-else>
       <div class="stats-grid">
-        <div class="stat-card success">
-          <div class="stat-label">{{ t('status.delivered') }}</div>
-          <div class="stat-value">{{ getOrdersByStatus('Delivered').length }}</div>
-        </div>
-        <div class="stat-card info">
-          <div class="stat-label">{{ t('status.shipped') }}</div>
-          <div class="stat-value">{{ getOrdersByStatus('Shipped').length }}</div>
-        </div>
-        <div class="stat-card warning">
-          <div class="stat-label">{{ t('status.processing') }}</div>
-          <div class="stat-value">{{ getOrdersByStatus('Processing').length }}</div>
-        </div>
-        <div class="stat-card danger">
-          <div class="stat-label">{{ t('status.backordered') }}</div>
-          <div class="stat-value">{{ getOrdersByStatus('Backordered').length }}</div>
-        </div>
+        <StatCard :label="t('status.delivered')" :value="getOrdersByStatus('Delivered').length" variant="success" />
+        <StatCard :label="t('status.shipped')" :value="getOrdersByStatus('Shipped').length" variant="info" />
+        <StatCard :label="t('status.processing')" :value="getOrdersByStatus('Processing').length" variant="warning" />
+        <StatCard :label="t('status.backordered')" :value="getOrdersByStatus('Backordered').length" variant="danger" />
       </div>
 
-      <div class="card">
-        <div class="card-header">
-          <h3 class="card-title">{{ t('orders.allOrders') }} ({{ orders.length }})</h3>
-        </div>
+      <BaseCard :title="`${t('orders.allOrders')} (${orders.length})`">
         <div class="table-container">
           <table class="orders-table">
             <thead>
@@ -62,9 +44,9 @@
                   </details>
                 </td>
                 <td class="col-status">
-                  <span :class="['badge', getOrderStatusClass(order.status)]">
+                  <BaseBadge :variant="getOrderStatusClass(order.status)">
                     {{ t(`status.${order.status.toLowerCase()}`) }}
-                  </span>
+                  </BaseBadge>
                 </td>
                 <td class="col-date">{{ formatDate(order.order_date) }}</td>
                 <td class="col-date">{{ formatDate(order.expected_delivery) }}</td>
@@ -73,7 +55,7 @@
             </tbody>
           </table>
         </div>
-      </div>
+      </BaseCard>
     </div>
   </div>
 </template>
@@ -83,9 +65,19 @@ import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
+import PageHeader from '../components/PageHeader.vue'
+import BaseCard from '../components/BaseCard.vue'
+import StatCard from '../components/StatCard.vue'
+import BaseBadge from '../components/BaseBadge.vue'
 
 export default {
   name: 'Orders',
+  components: {
+    PageHeader,
+    BaseCard,
+    StatCard,
+    BaseBadge
+  },
   setup() {
     const { t, currentCurrency, translateProductName, translateCustomerName } = useI18n()
 
